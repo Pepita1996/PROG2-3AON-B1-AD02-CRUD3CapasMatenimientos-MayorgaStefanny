@@ -1,0 +1,83 @@
+@model CrudMantenimientos.Models.Mantenimiento
+@{
+    ViewData["Title"] = "Registrar Mantenimiento";
+    var estados = ViewBag.Estados as string[] ?? new[] { "Pendiente", "En proceso", "Completado", "Cancelado" };
+}
+
+<div class="container mt-4" style="max-width: 720px;">
+    <h2 class="mb-3">Registrar Mantenimiento</h2>
+
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger">@ViewBag.ErrorMessage</div>
+    }
+
+    <form asp-action="Crear" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="IdVehiculo" class="form-label">Vehículo (Placa)</label>
+            <select asp-for="IdVehiculo" asp-items="ViewBag.Vehiculos" class="form-select">
+                <option value="">-- Seleccione un vehículo --</option>
+            </select>
+            <span asp-validation-for="IdVehiculo" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="IdTipoMantenimiento" class="form-label">Tipo de mantenimiento</label>
+            <select asp-for="IdTipoMantenimiento" asp-items="ViewBag.TiposMantenimiento" class="form-select">
+                <option value="">-- Seleccione un tipo de servicio --</option>
+            </select>
+            <span asp-validation-for="IdTipoMantenimiento" class="text-danger"></span>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Fecha" class="form-label">Fecha</label>
+                <input asp-for="Fecha" type="date" class="form-control" />
+                <span asp-validation-for="Fecha" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="Hora" class="form-label">Hora</label>
+                <input asp-for="Hora" type="time" class="form-control" />
+                <span asp-validation-for="Hora" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Kilometraje" class="form-label">Kilometraje</label>
+                <input asp-for="Kilometraje" type="number" min="0" step="1" class="form-control" />
+                <span asp-validation-for="Kilometraje" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="Estado" class="form-label">Estado</label>
+                <select asp-for="Estado" class="form-select">
+                    @foreach (var est in estados)
+                    {
+                        <option value="@est">@est</option>
+                    }
+                </select>
+                <span asp-validation-for="Estado" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Observaciones" class="form-label">Observaciones</label>
+            <textarea asp-for="Observaciones" rows="3" maxlength="500" class="form-control"></textarea>
+            <span asp-validation-for="Observaciones" class="text-danger"></span>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success">Guardar</button>
+            <a asp-action="Index" class="btn btn-secondary">Volver al listado</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

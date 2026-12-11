@@ -1,0 +1,106 @@
+@model IEnumerable<CrudMantenimientos.Models.Mantenimiento>
+@{
+    ViewData["Title"] = "Mantenimientos de Vehículos";
+    var estados = new[] { "Pendiente", "En proceso", "Completado", "Cancelado" };
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Mantenimientos de Vehículos</h2>
+        <a asp-action="Crear" class="btn btn-primary">Registrar Mantenimiento</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    }
+
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Placa</th>
+                    <th>Tipo de servicio</th>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                    <th>Kilometraje</th>
+                    <th>Estado</th>
+                    <th>Observaciones</th>
+                    <th style="min-width: 260px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted">No hay mantenimientos registrados.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><strong>@item.PlacaVehiculo</strong></td>
+                            <td>@item.NombreTipoMantenimiento</td>
+                            <td>@item.Fecha.ToString("yyyy-MM-dd")</td>
+                            <td>@item.Hora.ToString(@"hh\:mm")</td>
+                            <td>@item.Kilometraje.ToString("N0") km</td>
+                            <td>
+                                <form asp-action="CambiarEstado" method="post" class="d-flex gap-1">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <select name="estado" class="form-select form-select-sm" aria-label="Estado del mantenimiento">
+                                        @foreach (var est in estados)
+                                        {
+                                            if (string.Equals(item.Estado, est, StringComparison.OrdinalIgnoreCase))
+                                            {
+                                                <option value="@est" selected>@est</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@est">@est</option>
+                                            }
+                                        }
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Actualizar</button>
+                                </form>
+                            </td>
+                            <td>@(string.IsNullOrWhiteSpace(item.Observaciones) ? "-" : item.Observaciones)</td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a asp-action="Editar" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Editar</a>
+
+                                    <form asp-action="Eliminar" method="post" onsubmit="return confirmarEliminacion('@item.PlacaVehiculo', '@item.Fecha.ToString("yyyy-MM-dd")');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function confirmarEliminacion(placa, fecha) {
+            return confirm("¿Seguro que desea eliminar el mantenimiento del vehículo " + placa + " (" + fecha + ")?");
+        }
+    </script>
+}
